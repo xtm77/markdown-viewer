@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko" class="no-sidebar">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: https: http:; media-src file: https:; font-src 'self' data:"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Markdown Viewer</title>
+    <link
+      rel="stylesheet"
+      href="../../node_modules/highlight.js/styles/github.css"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="stylesheet"
+      href="../../node_modules/highlight.js/styles/github-dark.css"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- 문서 본문의 제목 id와 겹치지 않도록 앱 요소의 id는 app- 접두사를 쓴다. -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-tab="files">파일</button>
+        <button type="button" class="tab" role="tab" data-tab="toc">목차</button>
+        <button type="button" class="tab" role="tab" data-tab="search">검색</button>
+      </div>
+      <section class="panel" id="app-panel-files" role="tabpanel">
+        <div class="root-name" id="app-root-name"></div>
+        <div class="tree" id="app-tree"></div>
+        <p class="panel-note" id="app-files-note" hidden>마크다운 파일이 없습니다.</p>
+      </section>
+      <section class="panel" id="app-panel-toc" role="tabpanel" hidden>
+        <nav class="toc" id="app-toc"></nav>
+        <p class="panel-note" id="app-toc-note" hidden>제목이 없습니다.</p>
+      </section>
+      <section class="panel panel-search" id="app-panel-search" role="tabpanel" hidden>
+        <input
+          type="search"
+          class="search-input"
+          id="app-search-input"
+          placeholder="파일명과 내용 검색"
+          aria-label="파일명과 내용 검색"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <p class="panel-note" id="app-search-status" role="status" hidden></p>
+        <div class="search-results" id="app-search-results"></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="empty" id="app-empty">
+        <h1>Markdown Viewer</h1>
+        <p>마크다운 파일이나 폴더를 이 창에 끌어다 놓거나 아래 버튼으로 여세요.</p>
+        <div class="open-actions">
+          <button type="button" class="open-button" id="app-open">파일 열기…</button>
+          <button type="button" class="open-button" id="app-open-folder">폴더 열기…</button>
+        </div>
+      </section>
+      <article class="markdown-body" id="app-content" hidden></article>
+    </main>
+
+    <div class="find-bar" id="app-find" role="search" hidden>
+      <input
+        type="text"
+        class="find-input"
+        id="app-find-input"
+        placeholder="문서에서 찾기"
+        aria-label="문서에서 찾기"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <span class="find-count" id="app-find-count" role="status"></span>
+      <button type="button" class="find-button" id="app-find-prev" title="이전 (⇧Enter)" aria-label="이전">↑</button>
+      <button type="button" class="find-button" id="app-find-next" title="다음 (Enter)" aria-label="다음">↓</button>
+      <button type="button" class="find-button" id="app-find-close" title="닫기 (Esc)" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="drop-overlay"><span>여기에 놓아 열기</span></div>
+    <div class="toast" id="app-toast" role="status" hidden></div>
+
+    <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
+    <script src="find.js"></script>
+    <script src="search-panel.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

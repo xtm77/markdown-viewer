@@ -1,0 +1,56 @@
+{
+  "name": "markdown-viewer",
+  "productName": "Markdown Viewer",
+  "version": "0.1.0",
+  "description": "Electron 기반 마크다운 뷰어",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.xtmsoft.markdown-viewer",
+    "productName": "Markdown Viewer",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdown",
+          "mkd",
+          "mdx"
+        ],
+        "name": "Markdown",
+        "role": "Viewer"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "dependencies": {
+    "dompurify": "^3.4.18",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0"
+  }
+}
