@@ -567,7 +567,77 @@
     );
   }
 
+  // ---------------------------------------------------------------- 사이드바 너비
+
+  const SIDEBAR_DEFAULT = 264;
+  const SIDEBAR_MIN = 180;
+  const SIDEBAR_MAX_RATIO = 0.5; // 창 너비의 절반까지 넓힐 수 있다.
+  const KEY_STEP = 16;
+  const resizer = document.getElementById('app-sidebar-resizer');
+  // 끌어서 바꾼 너비는 저장하지 않는다. 창을 새로 열면 항상 기본 너비로 시작한다.
+  let sidebarWidth = SIDEBAR_DEFAULT;
+
+  function sidebarMaxWidth() {
+    return Math.max(SIDEBAR_MIN, Math.floor(window.innerWidth * SIDEBAR_MAX_RATIO));
+  }
+
+  function clampSidebarWidth(width) {
+    return Math.round(Math.min(sidebarMaxWidth(), Math.max(SIDEBAR_MIN, width)));
+  }
+
+  // 사용자가 정한 너비는 그대로 두고, 창이 좁을 때만 화면에 맞게 줄여서 적용한다.
+  function applySidebarWidth() {
+    const width = clampSidebarWidth(sidebarWidth);
+    root.style.setProperty('--sidebar-width', `${width}px`);
+    resizer.setAttribute('aria-valuenow', String(width));
+    resizer.setAttribute('aria-valuemax', String(sidebarMaxWidth()));
+    return width;
+  }
+
+  function setSidebarWidth(width) {
+    sidebarWidth = clampSidebarWidth(width);
+    applySidebarWidth();
+  }
+
+  function initSidebarResize() {
+    resizer.setAttribute('aria-valuemin', String(SIDEBAR_MIN));
+    applySidebarWidth();
+
+    let dragOffset = 0;
+    resizer.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      // 경계의 어느 지점을 잡았든 그 지점이 커서를 따라가게 한다.
+      dragOffset = event.clientX - applySidebarWidth();
+      resizer.setPointerCapture(event.pointerId);
+      root.classList.add('sidebar-resizing');
+    });
+    resizer.addEventListener('pointermove', (event) => {
+      if (!resizer.hasPointerCapture(event.pointerId)) return;
+      sidebarWidth = clampSidebarWidth(event.clientX - dragOffset);
+      applySidebarWidth();
+    });
+    // pointerup, pointercancel, 창 포커스 잃음 등 어떤 이유로 끝나든 캡처가 풀리면 정리한다.
+    resizer.addEventListener('lostpointercapture', () => {
+      if (!root.classList.contains('sidebar-resizing')) return;
+      root.classList.remove('sidebar-resizing');
+      setSidebarWidth(sidebarWidth);
+    });
+    resizer.addEventListener('dblclick', () => setSidebarWidth(SIDEBAR_DEFAULT));
+    resizer.addEventListener('keydown', (event) => {
+      const step = event.shiftKey ? KEY_STEP * 4 : KEY_STEP;
+      if (event.key === 'ArrowLeft') setSidebarWidth(applySidebarWidth() - step);
+      else if (event.key === 'ArrowRight') setSidebarWidth(applySidebarWidth() + step);
+      else if (event.key === 'Home') setSidebarWidth(SIDEBAR_DEFAULT);
+      else return;
+      event.preventDefault();
+    });
+    window.addEventListener('resize', applySidebarWidth);
+  }
+
   // ---------------------------------------------------------------- 초기화
+
+  initSidebarResize();
 
   function setSidebarHidden(hidden) {
     root.classList.toggle('sidebar-hidden', hidden);
