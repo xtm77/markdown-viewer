@@ -1,7 +1,7 @@
 {
   "name": "markdown-viewer",
   "productName": "Markdown Viewer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Electron 기반 마크다운 뷰어",
   "main": "src/main/main.js",
   "private": true,
